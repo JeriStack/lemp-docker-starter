@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="docs/assets/logo.png" alt="Native PHP MySQL Docker Starter logo" width="128" height="128" />
+<img src="docs/assets/logo.png" alt="LEMP Docker Starter logo" width="128" height="128" />
 
-# Native PHP + MySQL Docker Starter
+# LEMP Docker Starter
 
 **Framework-free PHP 8.6 + MySQL 26.10 Docker Compose starter with Nginx, phpMyAdmin, and pre-provisioned Prometheus & Grafana monitoring.**
 
 _Public starter template — free to reuse via **Use this template**; not accepting unsolicited pull requests or feature requests._
 
-[![Validate Stack](https://github.com/JeriStack/native-php-mysql-docker-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/JeriStack/native-php-mysql-docker-starter/actions/workflows/ci.yml)
+[![Validate Stack](https://github.com/JeriStack/lemp-docker-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/JeriStack/lemp-docker-starter/actions/workflows/ci.yml)
 [![License: MIT-0](https://img.shields.io/badge/License-MIT--0-blue.svg)](LICENSE)
 [![PHP 8.6](https://img.shields.io/badge/PHP-8.6--FPM-777BB4?logo=php&logoColor=white)](Dockerfile)
 [![MySQL 26.10](https://img.shields.io/badge/MySQL-26.10-4479A1?logo=mysql&logoColor=white)](docker-compose.yml)
@@ -27,7 +27,7 @@ _Public starter template — free to reuse via **Use this template**; not accept
 ## Why This Starter
 
 - **Zero host runtime setup** — Run native PHP 8.6, Nginx 1.31, MySQL 26.10, and phpMyAdmin out of the box across Windows (WSL 2), macOS, and Linux, with an opt-in Prometheus + Grafana `monitoring` profile.
-- **Opt-in observability** — Pre-wired `mysqld-exporter`, `nginx-prometheus-exporter`, and `php-fpm_exporter` feeding a provisioned Grafana **Native PHP Stack Overview** dashboard when started with `--profile monitoring`.
+- **Opt-in observability** — Pre-wired `mysqld-exporter`, `nginx-prometheus-exporter`, and `php-fpm_exporter` feeding a provisioned Grafana **LEMP Stack Overview** dashboard when started with `--profile monitoring`.
 - **Hardened local defaults** — Isolated `php/public/` webroot with private `php/config/database.php`, `/health.php` JSON health endpoint, internal-only `/stub_status` (`nginx:8081`), `PDO::ATTR_EMULATE_PREPARES => false`, hardened session cookies, `no-new-privileges`, log rotation, and real FastCGI `/ping` healthchecks.
 - **Fast edit loop** — Source code is bind-mounted with OPcache timestamp validation enabled (`revalidate_freq = 0`), so PHP edits apply immediately without rebuilding.
 - **CI-verified template** — Includes GitHub Actions validation for Compose configs (default + `monitoring`), `shellcheck`, JSON dashboards, recursive PHP lint, and a live stack smoke test.
@@ -86,11 +86,11 @@ flowchart LR
 Click **Use this template → Create a new repository** on GitHub and clone your new repository, or create it directly with the GitHub CLI:
 
 ```bash
-gh repo create my-php-app --template JeriStack/native-php-mysql-docker-starter --private --clone
+gh repo create my-php-app --template JeriStack/lemp-docker-starter --private --clone
 cd my-php-app
 ```
 
-*(If you only want to evaluate the starter locally without creating a new repo, you can clone `https://github.com/JeriStack/native-php-mysql-docker-starter.git` directly.)*
+*(If you only want to evaluate the starter locally without creating a new repo, you can clone `https://github.com/JeriStack/lemp-docker-starter.git` directly.)*
 
 ### 2. Create `.env`
 
@@ -175,7 +175,7 @@ Open **http://localhost:8080** (you should see `MySQL connection: Connected`) or
 | **Prometheus** | `monitoring` | http://localhost:9090 | `PROMETHEUS_PORT` | Open **Status → Targets** to confirm `prometheus`, `mysql`, `nginx`, and `php-fpm` are `UP`. |
 | **Grafana** | `monitoring` | http://localhost:3001 | `GRAFANA_PORT` | Sign in with `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD`. |
 
-When started with `--profile monitoring`, Grafana automatically provisions the Prometheus data source and the starter dashboard under **Dashboards → Local Stack → Native PHP Stack Overview** (scrape target health, MySQL status, Nginx active connections, PHP-FPM active/idle processes, and PHP-FPM request rate).
+When started with `--profile monitoring`, Grafana automatically provisions the Prometheus data source and the starter dashboard under **Dashboards → Local Stack → LEMP Stack Overview** (scrape target health, MySQL status, Nginx active connections, PHP-FPM active/idle processes, and PHP-FPM request rate).
 
 ---
 

@@ -165,7 +165,7 @@ services:
       - stack
 
   prometheus:
-    image: prom/prometheus:v3.15.0
+    image: prom/prometheus:v3.17.0
     profiles: ["monitoring"]
     command:
       - --config.file=/etc/prometheus/prometheus.yml

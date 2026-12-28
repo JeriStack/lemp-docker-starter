@@ -1,5 +1,24 @@
+# Environment files
 .env
 .env.*
 !.env.example
+
+# Local Compose overrides
+docker-compose.override.yml
+compose.override.yml
+
+# OS & editor files
 .DS_Store
+Thumbs.db
+Desktop.ini
 .vscode/
+.idea/
+
+# Logs, dependencies, and local database dumps
+*.log
+php/logs/
+vendor/
+php/vendor/
+*.sql.gz
+*.dump
+backups/

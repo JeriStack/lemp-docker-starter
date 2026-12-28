@@ -2,8 +2,13 @@ name: Validate Stack
 
 on:
   push:
-    branches: [main, develop, development]
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -13,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Verify shell script permissions, line endings, and syntax
         run: |
@@ -54,8 +59,9 @@ jobs:
           curl -fsS http://127.0.0.1:3001/api/health | grep -q '"database": "ok"'
           for i in $(seq 1 12); do
             up_count=$(curl -fsS "http://127.0.0.1:9090/api/v1/query?query=up" | jq '[.data.result[] | select(.value[1] == "1")] | length')
-            if [ "${up_count}" -eq 4 ]; then
-              echo "All 4 Prometheus targets are UP"
+            mysql_up=$(curl -fsS "http://127.0.0.1:9090/api/v1/query?query=mysql_up" | jq -r '.data.result[0].value[1] // "0"')
+            if [ "${up_count}" -eq 4 ] && [ "${mysql_up}" = "1" ]; then
+              echo "All 4 Prometheus targets and mysql_up are UP"
               exit 0
             fi
             sleep 5

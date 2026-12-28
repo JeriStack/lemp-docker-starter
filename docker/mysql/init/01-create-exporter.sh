@@ -11,6 +11,7 @@
   MYSQL_PWD="${MYSQL_ROOT_PASSWORD}" mysql --protocol=socket -uroot <<SQL
 CREATE USER IF NOT EXISTS 'exporter'@'%' IDENTIFIED BY '${escaped_password}' WITH MAX_USER_CONNECTIONS 3;
 ALTER USER 'exporter'@'%' IDENTIFIED BY '${escaped_password}' WITH MAX_USER_CONNECTIONS 3;
-GRANT PROCESS, REPLICATION CLIENT, SELECT ON *.* TO 'exporter'@'%';
+GRANT PROCESS, REPLICATION CLIENT ON *.* TO 'exporter'@'%';
+GRANT SELECT ON performance_schema.* TO 'exporter'@'%';
 SQL
 )

@@ -1,4 +1,4 @@
-FROM php:8.4-fpm-alpine
+FROM php:8.6-fpm-alpine
 
 # PDO MySQL is used by the sample app; mysqli is also available for projects
 # that prefer the mysqli API. OPcache is enabled for a production-like runtime.

@@ -130,7 +130,7 @@ services:
       - stack
 
   nginx-exporter:
-    image: nginx/nginx-prometheus-exporter:1.5.3
+    image: nginx/nginx-prometheus-exporter:1.5.5
     profiles: ["monitoring"]
     command:
       - --nginx.scrape-uri=http://nginx:8081/stub_status

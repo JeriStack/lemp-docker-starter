@@ -111,7 +111,7 @@ services:
       - stack
 
   mysql-exporter:
-    image: prom/mysqld-exporter:v0.20.0
+    image: prom/mysqld-exporter:v0.21.0
     profiles: ["monitoring"]
     command:
       - --mysqld.address=mysql:3306

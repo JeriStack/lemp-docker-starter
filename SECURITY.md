@@ -33,7 +33,7 @@ Security fixes are maintained on the default branch:
 
 ## Reporting a Vulnerability
 
-**Please do not open a public GitHub issue for security vulnerabilities.**
+**Please do not report security vulnerabilities publicly.**
 
 Instead, report vulnerabilities privately using GitHub Security Advisories:
 
@@ -47,8 +47,10 @@ When reporting, please include:
 
 ### Response Expectations
 
-- **Initial acknowledgement:** Within 72 hours
-- **Triage & fix target:** Critical/High issues prioritized promptly; coordinated disclosure once a fix is merged to `main`
+This repository is maintained as a starter template on a best-effort basis with no formal SLA:
+
+- **Acknowledgement & triage:** Reports are reviewed on a best-effort basis, with high-impact issues prioritized as time permits.
+- **Disclosure:** Coordinated disclosure once a fix is merged to `main`.
 
 ## Production Hardening Checklist
 

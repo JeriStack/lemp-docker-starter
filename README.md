@@ -6,8 +6,10 @@
 
 **Framework-free PHP 8.4 + MySQL 8.4 Docker Compose starter with Nginx, phpMyAdmin, and pre-provisioned Prometheus & Grafana monitoring.**
 
+_Public starter template — free to reuse via **Use this template**; not accepting unsolicited pull requests or feature requests._
+
 [![Validate Stack](https://github.com/JeriStack/native-php-mysql-docker-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/JeriStack/native-php-mysql-docker-starter/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT-0](https://img.shields.io/badge/License-MIT--0-blue.svg)](LICENSE)
 [![PHP 8.4](https://img.shields.io/badge/PHP-8.4--FPM-777BB4?logo=php&logoColor=white)](Dockerfile)
 [![MySQL 8.4](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)](docker-compose.yml)
 [![Nginx 1.28](https://img.shields.io/badge/Nginx-1.28-009639?logo=nginx&logoColor=white)](docker/nginx/default.conf)
@@ -180,7 +182,7 @@ Grafana automatically provisions the Prometheus data source and the starter dash
 ├── Dockerfile                           # PHP 8.4-FPM Alpine + pdo_mysql, mysqli, opcache, fcgi
 ├── docker-compose.yml                   # Full 9-service stack with healthchecks & limits
 ├── SECURITY.md                          # Security policy & production hardening checklist
-└── LICENSE                              # MIT License
+└── LICENSE                              # MIT No Attribution (MIT-0) License
 ```
 
 > [!TIP]
@@ -282,6 +284,8 @@ Please read [SECURITY.md](SECURITY.md) for:
 
 ---
 
-## License
+## Maintenance & License
 
-Released under the [MIT License](LICENSE).
+This repository is maintained as a public starter template and does not accept unsolicited pull requests or feature requests.
+
+Released under the [MIT No Attribution (MIT-0) License](LICENSE) — reuse freely for new projects without attribution requirements, and replace `LICENSE` in generated repositories as needed.

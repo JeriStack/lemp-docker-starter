@@ -4,15 +4,15 @@
 
 # Native PHP + MySQL Docker Starter
 
-**Framework-free PHP 8.4 + MySQL 8.4 Docker Compose starter with Nginx, phpMyAdmin, and pre-provisioned Prometheus & Grafana monitoring.**
+**Framework-free PHP 8.6 + MySQL 26.10 Docker Compose starter with Nginx, phpMyAdmin, and pre-provisioned Prometheus & Grafana monitoring.**
 
 _Public starter template — free to reuse via **Use this template**; not accepting unsolicited pull requests or feature requests._
 
 [![Validate Stack](https://github.com/JeriStack/native-php-mysql-docker-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/JeriStack/native-php-mysql-docker-starter/actions/workflows/ci.yml)
 [![License: MIT-0](https://img.shields.io/badge/License-MIT--0-blue.svg)](LICENSE)
-[![PHP 8.4](https://img.shields.io/badge/PHP-8.4--FPM-777BB4?logo=php&logoColor=white)](Dockerfile)
-[![MySQL 8.4](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)](docker-compose.yml)
-[![Nginx 1.28](https://img.shields.io/badge/Nginx-1.28-009639?logo=nginx&logoColor=white)](docker/nginx/default.conf)
+[![PHP 8.6](https://img.shields.io/badge/PHP-8.6--FPM-777BB4?logo=php&logoColor=white)](Dockerfile)
+[![MySQL 26.10](https://img.shields.io/badge/MySQL-26.10-4479A1?logo=mysql&logoColor=white)](docker-compose.yml)
+[![Nginx 1.31](https://img.shields.io/badge/Nginx-1.31-009639?logo=nginx&logoColor=white)](docker/nginx/default.conf)
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
 
 [Quick Start](#quick-start) · [Use This Template](#using-this-template-for-a-new-project) · [Architecture](#architecture) · [Services](#services--default-ports) · [Project Structure](#project-structure) · [Troubleshooting](#troubleshooting) · [Security](#security)
@@ -26,7 +26,7 @@ _Public starter template — free to reuse via **Use this template**; not accept
 
 ## Why This Starter
 
-- **Zero host runtime setup** — Run native PHP 8.4, Nginx, MySQL 8.4, and phpMyAdmin out of the box across Windows (WSL 2), macOS, and Linux, with an opt-in Prometheus + Grafana `monitoring` profile.
+- **Zero host runtime setup** — Run native PHP 8.6, Nginx 1.31, MySQL 26.10, and phpMyAdmin out of the box across Windows (WSL 2), macOS, and Linux, with an opt-in Prometheus + Grafana `monitoring` profile.
 - **Opt-in observability** — Pre-wired `mysqld-exporter`, `nginx-prometheus-exporter`, and `php-fpm_exporter` feeding a provisioned Grafana **Native PHP Stack Overview** dashboard when started with `--profile monitoring`.
 - **Hardened local defaults** — Isolated `php/public/` webroot with private `php/config/database.php`, `/health.php` JSON health endpoint, internal-only `/stub_status` (`nginx:8081`), `PDO::ATTR_EMULATE_PREPARES => false`, hardened session cookies, `no-new-privileges`, log rotation, and real FastCGI `/ping` healthchecks.
 - **Fast edit loop** — Source code is bind-mounted with OPcache timestamp validation enabled (`revalidate_freq = 0`), so PHP edits apply immediately without rebuilding.
@@ -46,9 +46,9 @@ flowchart LR
   end
 
   subgraph Stack["Docker Private Network (stack)"]
-    Nginx["Nginx 1.28\n:80 app | :8081 /stub_status"]
-    PHP["PHP 8.4-FPM\n:9000 FastCGI /status /ping"]
-    MySQL[("MySQL 8.4\n:3306 internal")]
+    Nginx["Nginx 1.31\n:80 app | :8081 /stub_status"]
+    PHP["PHP 8.6-FPM\n:9000 FastCGI /status /ping"]
+    MySQL[("MySQL 26.10\n:3306 internal")]
     PMASvc["phpMyAdmin 5.2"]
     NginxExp["nginx-exporter :9113"]
     PHPExp["php-fpm-exporter :9253"]
@@ -171,7 +171,7 @@ Open **http://localhost:8080** (you should see `MySQL connection: Connected`) or
 |---|---|---|---|---|
 | **Native PHP App (Nginx)** | *Default* | http://localhost:8080 | `APP_PORT` | Serves `php/public/index.php` and `/health.php` JSON DB check. |
 | **phpMyAdmin** | *Default* | http://localhost:8081 | `PMA_PORT` | Sign in with `MYSQL_USER` / `MYSQL_PASSWORD` (use `root` only for admin tasks). |
-| **MySQL 8.4** | *Default* | *Internal only (`mysql:3306`)* | — | Intentionally not published to the host; accessed over the private `stack` network. |
+| **MySQL 26.10** | *Default* | *Internal only (`mysql:3306`)* | — | Intentionally not published to the host; accessed over the private `stack` network. |
 | **Prometheus** | `monitoring` | http://localhost:9090 | `PROMETHEUS_PORT` | Open **Status → Targets** to confirm `prometheus`, `mysql`, `nginx`, and `php-fpm` are `UP`. |
 | **Grafana** | `monitoring` | http://localhost:3001 | `GRAFANA_PORT` | Sign in with `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD`. |
 
@@ -203,7 +203,7 @@ When started with `--profile monitoring`, Grafana automatically provisions the P
 │       ├── index.php                    # Web-accessible entry point (DOCUMENT_ROOT)
 │       └── health.php                   # JSON health check endpoint (/health.php)
 ├── .env.example                         # Environment template (copy to .env)
-├── Dockerfile                           # PHP 8.4-FPM Alpine + pdo_mysql, mysqli, opcache, fcgi
+├── Dockerfile                           # PHP 8.6-FPM Alpine + pdo_mysql, mysqli, built-in OPcache, fcgi
 ├── docker-compose.yml                   # Core 4-service stack + opt-in 5-service monitoring profile
 ├── SECURITY.md                          # Security policy & production hardening checklist
 └── LICENSE                              # MIT No Attribution (MIT-0) License

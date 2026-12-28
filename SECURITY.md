@@ -22,7 +22,7 @@ This starter includes the following baseline protections by default:
 - **Internal-only database & metrics endpoints:** MySQL (`3306`) is never published to the host, and Nginx `/stub_status` listens only on internal port `8081`.
 - **Isolated webroot:** Nginx serves only `php/public/`; non-public PHP files placed under `php/` cannot be fetched directly over HTTP.
 - **Hardened Nginx & PHP defaults:** `server_tokens off`, `HTTP_PROXY` cleared, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `expose_php = Off`, `PDO::ATTR_EMULATE_PREPARES => false`, and hardened session cookie flags (`HttpOnly`, `SameSite=Lax`, strict mode).
-- **Safer MySQL init & exporter:** `01-create-exporter.sh` escapes `\` and `'` in `MYSQL_EXPORTER_PASSWORD`, uses `MYSQL_PWD` instead of CLI password arguments, and caps the exporter account to `MAX_USER_CONNECTIONS 3`.
+- **Safer MySQL init & exporter:** `01-create-exporter.sh` escapes `\` and `'` in `MYSQL_EXPORTER_PASSWORD`, uses `MYSQL_PWD` instead of CLI password arguments, grants least-privilege access (`PROCESS` and `REPLICATION CLIENT` on `*.*`, `SELECT` on `performance_schema.*`), and caps the exporter account to `MAX_USER_CONNECTIONS 3`.
 - **Container & Prometheus hardening:** `no-new-privileges:true`, log rotation, memory limits, and Prometheus `--web.enable-lifecycle` disabled.
 
 ## Supported Versions

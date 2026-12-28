@@ -183,7 +183,9 @@ When started with `--profile monitoring`, Grafana automatically provisions the P
 
 ```text
 .
-├── .github/workflows/ci.yml             # CI validation + live smoke test (full monitoring profile)
+├── .github/
+│   ├── dependabot.yml                   # Monthly updates for Docker, Compose, and Actions
+│   └── workflows/ci.yml                 # CI validation + live smoke test (full monitoring profile)
 ├── docker/
 │   ├── grafana/
 │   │   ├── dashboards/stack-overview.json
@@ -257,7 +259,7 @@ The official MySQL image applies `MYSQL_DATABASE`, `MYSQL_USER`, and password va
 docker compose logs mysql mysql-exporter
 ```
 
-`docker/mysql/init/01-create-exporter.sh` runs only on first initialization of an empty `mysql_data` volume. If your volume predates this script, create the `exporter` user manually with `PROCESS`, `REPLICATION CLIENT`, `SELECT` privileges and `WITH MAX_USER_CONNECTIONS 3`.
+`docker/mysql/init/01-create-exporter.sh` runs only on first initialization of an empty `mysql_data` volume. If your volume predates this script, create the `exporter` user manually with `PROCESS` and `REPLICATION CLIENT` on `*.*`, `SELECT` on `performance_schema.*`, and `WITH MAX_USER_CONNECTIONS 3`.
 
 </details>
 

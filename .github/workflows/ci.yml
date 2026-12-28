@@ -28,19 +28,28 @@ jobs:
         run: cp .env.example .env
 
       - name: Validate Docker Compose configuration
-        run: docker compose config --quiet
+        run: |
+          docker compose config --quiet
+          docker compose --profile monitoring config --quiet
 
-      - name: Build PHP image and lint PHP entry point
+      - name: Build PHP image and lint all PHP files
         run: |
           docker compose build php
-          docker compose run --rm --no-deps php php -l /var/www/html/public/index.php
+          docker compose run --rm --no-deps php sh -eu -c '
+            files=$(find /var/www/html -type f -name "*.php")
+            test -n "$files"
+            printf "%s\n" "$files" | while IFS= read -r file; do
+              php -l "$file"
+            done
+          '
 
-      - name: Start stack and wait for healthy services
-        run: docker compose up -d --wait
+      - name: Start stack (with monitoring profile) and wait for healthy services
+        run: docker compose --profile monitoring up -d --wait
 
-      - name: Smoke test app, internal stub_status isolation, Prometheus, and Grafana
+      - name: Smoke test app, health endpoint, internal stub_status isolation, Prometheus, and Grafana
         run: |
-          curl -fsS http://127.0.0.1:8080/ | grep -q "Connected"
+          curl -fsS -o /dev/null http://127.0.0.1:8080/
+          curl -fsS http://127.0.0.1:8080/health.php | jq -e '.status == "ok" and .database == "connected"' > /dev/null
           ! curl -sS http://127.0.0.1:8080/stub_status | grep -q "Active connections:"
           curl -fsS http://127.0.0.1:3001/api/health | grep -q '"database": "ok"'
           for i in $(seq 1 12); do
@@ -56,4 +65,4 @@ jobs:
 
       - name: Tear down stack
         if: always()
-        run: docker compose down -v
+        run: docker compose --profile monitoring down -v

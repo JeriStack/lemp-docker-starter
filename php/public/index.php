@@ -2,24 +2,13 @@
 
 declare(strict_types=1);
 
-$databaseHost = getenv('DB_HOST') ?: 'mysql';
-$databasePort = getenv('DB_PORT') ?: '3306';
+require_once __DIR__ . '/../config/database.php';
+
 $databaseName = getenv('DB_DATABASE') ?: 'app_db';
-$databaseUsername = getenv('DB_USERNAME') ?: 'app_user';
-$databasePassword = getenv('DB_PASSWORD') ?: '';
 
 try {
-    $connection = new PDO(
-        "mysql:host={$databaseHost};port={$databasePort};dbname={$databaseName};charset=utf8mb4",
-        $databaseUsername,
-        $databasePassword,
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-            PDO::ATTR_TIMEOUT => 5,
-        ],
-    );
+    $connection = createDatabaseConnection();
+    $connection->query('SELECT 1');
 
     $connectionStatus = 'Connected';
     $httpStatus = 200;

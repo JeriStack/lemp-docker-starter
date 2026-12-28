@@ -5,7 +5,7 @@
 
 ## Scope
 
-`native-php-mysql-docker-starter` is a **local development starter template**. While it applies sensible baseline hardening out of the box, it is not a turnkey production deployment.
+`lemp-docker-starter` is a **local development starter template**. While it applies sensible baseline hardening out of the box, it is not a turnkey production deployment.
 
 Specifically, the following defaults are intentional for local developer ergonomics and **must be changed or removed before any non-local deployment**:
 
@@ -40,7 +40,7 @@ Security fixes are maintained on the default branch:
 
 Instead, report vulnerabilities privately using GitHub Security Advisories:
 
-- **Private Vulnerability Reporting:** https://github.com/JeriStack/native-php-mysql-docker-starter/security/advisories/new
+- **Private Vulnerability Reporting:** https://github.com/JeriStack/lemp-docker-starter/security/advisories/new
 
 When reporting, please include:
 

@@ -25,11 +25,11 @@ http_response_code($httpStatus);
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Native PHP Docker Starter</title>
+    <title>LEMP Docker Starter</title>
 </head>
 <body>
     <main>
-        <h1>Native PHP Docker Starter</h1>
+        <h1>LEMP Docker Starter</h1>
         <p>PHP-FPM is running behind Nginx.</p>
         <p>MySQL connection: <strong><?= htmlspecialchars($connectionStatus, ENT_QUOTES, 'UTF-8') ?></strong></p>
         <p>Database: <code><?= htmlspecialchars($databaseName, ENT_QUOTES, 'UTF-8') ?></code></p>

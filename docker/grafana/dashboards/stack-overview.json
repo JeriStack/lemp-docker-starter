@@ -196,7 +196,8 @@
   "refresh": "15s",
   "schemaVersion": 39,
   "tags": [
-    "native-php",
+    "lemp",
+    "php",
     "docker"
   ],
   "templating": {
@@ -208,7 +209,7 @@
   },
   "timepicker": {},
   "timezone": "browser",
-  "title": "Native PHP Stack Overview",
-  "uid": "native-php-stack",
+  "title": "LEMP Stack Overview",
+  "uid": "lemp-stack",
   "version": 2
 }

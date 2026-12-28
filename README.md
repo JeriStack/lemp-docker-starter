@@ -26,11 +26,11 @@ _Public starter template — free to reuse via **Use this template**; not accept
 
 ## Why This Starter
 
-- **Zero host runtime setup** — Run native PHP 8.4, Nginx, MySQL 8.4, phpMyAdmin, Prometheus, and Grafana entirely in containers across Windows (WSL 2), macOS, and Linux.
-- **Observability out of the box** — Pre-wired `mysqld-exporter`, `nginx-prometheus-exporter`, and `php-fpm_exporter` feeding a provisioned Grafana **Native PHP Stack Overview** dashboard.
-- **Hardened local defaults** — Isolated `php/public/` webroot, internal-only `/stub_status` (`nginx:8081`), `PDO::ATTR_EMULATE_PREPARES => false`, hardened session cookies, `no-new-privileges`, log rotation, and real FastCGI `/ping` healthchecks.
+- **Zero host runtime setup** — Run native PHP 8.4, Nginx, MySQL 8.4, and phpMyAdmin out of the box across Windows (WSL 2), macOS, and Linux, with an opt-in Prometheus + Grafana `monitoring` profile.
+- **Opt-in observability** — Pre-wired `mysqld-exporter`, `nginx-prometheus-exporter`, and `php-fpm_exporter` feeding a provisioned Grafana **Native PHP Stack Overview** dashboard when started with `--profile monitoring`.
+- **Hardened local defaults** — Isolated `php/public/` webroot with private `php/config/database.php`, `/health.php` JSON health endpoint, internal-only `/stub_status` (`nginx:8081`), `PDO::ATTR_EMULATE_PREPARES => false`, hardened session cookies, `no-new-privileges`, log rotation, and real FastCGI `/ping` healthchecks.
 - **Fast edit loop** — Source code is bind-mounted with OPcache timestamp validation enabled (`revalidate_freq = 0`), so PHP edits apply immediately without rebuilding.
-- **CI-verified template** — Includes GitHub Actions validation for Compose config, `shellcheck`, JSON dashboards, PHP lint, and a live stack smoke test.
+- **CI-verified template** — Includes GitHub Actions validation for Compose configs (default + `monitoring`), `shellcheck`, JSON dashboards, recursive PHP lint, and a live stack smoke test.
 
 ---
 
@@ -81,12 +81,16 @@ flowchart LR
 
 - **Docker Engine + Docker Compose v2** (on Windows 11/macOS: [Docker Desktop](https://docs.docker.com/desktop/); on Windows, use the WSL 2 backend).
 
-### 1. Clone the repository
+### 1. Create your repository from this template
+
+Click **Use this template → Create a new repository** on GitHub and clone your new repository, or create it directly with the GitHub CLI:
 
 ```bash
-git clone https://github.com/JeriStack/native-php-mysql-docker-starter.git
-cd native-php-mysql-docker-starter
+gh repo create my-php-app --template JeriStack/native-php-mysql-docker-starter --private --clone
+cd my-php-app
 ```
+
+*(If you only want to evaluate the starter locally without creating a new repo, you can clone `https://github.com/JeriStack/native-php-mysql-docker-starter.git` directly.)*
 
 ### 2. Create `.env`
 
@@ -102,9 +106,11 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Open `.env` and replace the example passwords with your own local values. You can also customize `TZ` (defaults to `UTC`) and host ports (`APP_PORT`, `PMA_PORT`, `PROMETHEUS_PORT`, `GRAFANA_PORT`).
+Open `.env` and replace the example passwords with your own local values. You can also customize `TZ` (defaults to `UTC`), `COMPOSE_PROJECT_NAME`, `COMPOSE_PROFILES`, and host ports (`APP_PORT`, `PMA_PORT`, `PROMETHEUS_PORT`, `GRAFANA_PORT`).
 
 ### 3. Validate and start the stack
+
+**Core stack (PHP, Nginx, MySQL, phpMyAdmin):**
 
 ```bash
 docker compose config --quiet
@@ -112,18 +118,30 @@ docker compose up -d --build --wait
 docker compose ps
 ```
 
-Open **http://localhost:8080** — you should see `MySQL connection: Connected`.
+**With Prometheus & Grafana monitoring (opt-in `monitoring` profile):**
+
+```bash
+docker compose --profile monitoring up -d --build --wait
+```
+
+*(To enable monitoring automatically on every `docker compose up`, uncomment `COMPOSE_PROFILES=monitoring` in `.env`.)*
+
+Open **http://localhost:8080** (you should see `MySQL connection: Connected`) or check **http://localhost:8080/health.php** (`{"status":"ok","database":"connected"}`).
 
 ---
 
 ## Using This Template for a New Project
 
 1. **Create your repository from this template**
-   Click **Use this template → Create a new repository** on GitHub, then clone your new repository locally.
-2. **Isolate the stack name & ports**
-   - Change `name: native-php-mysql-stack` on line 1 of `docker-compose.yml` to your project's slug (e.g., `name: inventory-app`). This gives your project its own containers, bridge network, and `mysql_data` volume so it never collides with other projects.
+   Click **Use this template → Create a new repository** on GitHub (or run `gh repo create`), then clone your new repository locally.
+2. **Configure `.env` (automatic project isolation)**
+   - `docker-compose.yml` intentionally omits a hardcoded `name:`, so Docker Compose automatically isolates your containers, bridge network, and `mysql_data` volume using your repository's directory name (you can optionally set `COMPOSE_PROJECT_NAME` in `.env`).
    - Copy `.env.example` to `.env` and set your project's `MYSQL_DATABASE`, `MYSQL_USER`, passwords, `TZ`, and unique host ports (`APP_PORT`, `PMA_PORT`, `PROMETHEUS_PORT`, `GRAFANA_PORT`) if running multiple stacks side by side.
-3. **Structure your PHP application**
+3. **Post-template cleanup**
+   - Replace this `README.md` with your project's documentation and delete `docs/assets/logo.png` (and the empty `docs/` folder if unused).
+   - Update `SECURITY.md` so the repository name and advisory reporting URL point to your new repository (or replace it with your own policy).
+   - Replace `LICENSE` with your project's license if needed (this template is `MIT-0`, so no attribution is required).
+4. **Structure your PHP application**
    Keep publicly served files inside `php/public/` and private code outside it:
    ```text
    php/
@@ -132,13 +150,14 @@ Open **http://localhost:8080** — you should see `MySQL connection: Connected`.
    ├── src/                # Private business logic, models, helpers
    └── public/
        ├── index.php       # Web entry point (http://localhost:8080)
+       ├── health.php      # JSON health check probed by CI (http://localhost:8080/health.php)
        ├── assets/         # Public CSS, JS, images
        └── api/            # Public JSON endpoints
    ```
-   Include private files from `php/public/*.php` using `require_once __DIR__ . '/../config/database.php';`.
-4. **Seed your database schema**
+   Include private files from `php/public/*.php` using `require_once __DIR__ . '/../config/database.php';`. Keep `php/public/health.php` intact (or update `.github/workflows/ci.yml`) so CI keeps verifying live PHP + MySQL connectivity as you build out `index.php`.
+5. **Seed your database schema**
    Create or import tables via phpMyAdmin (`http://localhost:8081`), or add a SQL file such as `docker/mysql/init/02-schema.sql` so fresh clones initialize your schema automatically on first startup.
-5. **Add PHP extensions as needed**
+6. **Add PHP extensions as needed**
    Append extensions to `docker-php-ext-install` in `Dockerfile` (for example `intl` or `exif`), then rebuild PHP:
    ```bash
    docker compose up -d --build php
@@ -148,15 +167,15 @@ Open **http://localhost:8080** — you should see `MySQL connection: Connected`.
 
 ## Services & Default Ports
 
-| Service | Default URL | `.env` Port Var | Notes |
-|---|---|---|---|
-| **Native PHP App (Nginx)** | http://localhost:8080 | `APP_PORT` | Serves `php/public/index.php` and checks a PDO connection to MySQL. |
-| **phpMyAdmin** | http://localhost:8081 | `PMA_PORT` | Sign in with `MYSQL_USER` / `MYSQL_PASSWORD` (use `root` only for admin tasks). |
-| **Prometheus** | http://localhost:9090 | `PROMETHEUS_PORT` | Open **Status → Targets** to confirm `prometheus`, `mysql`, `nginx`, and `php-fpm` are `UP`. |
-| **Grafana** | http://localhost:3001 | `GRAFANA_PORT` | Sign in with `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD`. |
-| **MySQL 8.4** | *Internal only (`mysql:3306`)* | — | Intentionally not published to the host; accessed over the private `stack` network. |
+| Service | Profile | Default URL | `.env` Port Var | Notes |
+|---|---|---|---|---|
+| **Native PHP App (Nginx)** | *Default* | http://localhost:8080 | `APP_PORT` | Serves `php/public/index.php` and `/health.php` JSON DB check. |
+| **phpMyAdmin** | *Default* | http://localhost:8081 | `PMA_PORT` | Sign in with `MYSQL_USER` / `MYSQL_PASSWORD` (use `root` only for admin tasks). |
+| **MySQL 8.4** | *Default* | *Internal only (`mysql:3306`)* | — | Intentionally not published to the host; accessed over the private `stack` network. |
+| **Prometheus** | `monitoring` | http://localhost:9090 | `PROMETHEUS_PORT` | Open **Status → Targets** to confirm `prometheus`, `mysql`, `nginx`, and `php-fpm` are `UP`. |
+| **Grafana** | `monitoring` | http://localhost:3001 | `GRAFANA_PORT` | Sign in with `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD`. |
 
-Grafana automatically provisions the Prometheus data source and the starter dashboard under **Dashboards → Local Stack → Native PHP Stack Overview** (scrape target health, MySQL status, Nginx active connections, PHP-FPM active/idle processes, and PHP-FPM request rate).
+When started with `--profile monitoring`, Grafana automatically provisions the Prometheus data source and the starter dashboard under **Dashboards → Local Stack → Native PHP Stack Overview** (scrape target health, MySQL status, Nginx active connections, PHP-FPM active/idle processes, and PHP-FPM request rate).
 
 ---
 
@@ -164,7 +183,7 @@ Grafana automatically provisions the Prometheus data source and the starter dash
 
 ```text
 .
-├── .github/workflows/ci.yml             # CI validation + live smoke test
+├── .github/workflows/ci.yml             # CI validation + live smoke test (full monitoring profile)
 ├── docker/
 │   ├── grafana/
 │   │   ├── dashboards/stack-overview.json
@@ -175,12 +194,15 @@ Grafana automatically provisions the Prometheus data source and the starter dash
 │   │   ├── php.ini                      # Dev OPcache, ${TZ}, 64M uploads, hardened sessions
 │   │   └── www.conf                     # PHP-FPM pool, /status, and /ping health probe
 │   └── prometheus/prometheus.yml        # Scrape configuration for all 4 targets
-├── docs/assets/logo.png                 # Project logo
+├── docs/assets/logo.png                 # Template logo (safe to remove in new projects)
 ├── php/
-│   └── public/index.php                 # Web-accessible entry point (DOCUMENT_ROOT)
+│   ├── config/database.php              # Private shared PDO helper (outside webroot)
+│   └── public/
+│       ├── index.php                    # Web-accessible entry point (DOCUMENT_ROOT)
+│       └── health.php                   # JSON health check endpoint (/health.php)
 ├── .env.example                         # Environment template (copy to .env)
 ├── Dockerfile                           # PHP 8.4-FPM Alpine + pdo_mysql, mysqli, opcache, fcgi
-├── docker-compose.yml                   # Full 9-service stack with healthchecks & limits
+├── docker-compose.yml                   # Core 4-service stack + opt-in 5-service monitoring profile
 ├── SECURITY.md                          # Security policy & production hardening checklist
 └── LICENSE                              # MIT No Attribution (MIT-0) License
 ```
@@ -194,12 +216,14 @@ Grafana automatically provisions the Prometheus data source and the starter dash
 
 | Task | Command |
 |---|---|
+| Start core stack | `docker compose up -d --build --wait` |
+| Start with monitoring (Prometheus + Grafana) | `docker compose --profile monitoring up -d --build --wait` |
 | Follow service logs | `docker compose logs -f php nginx mysql` |
-| Lint PHP inside container | `docker compose exec php php -l /var/www/html/public/index.php` |
+| Lint all PHP files inside container | `docker compose exec php sh -eu -c 'find /var/www/html -type f -name "*.php" | while IFS= read -r f; do php -l "$f"; done'` |
 | Open MySQL CLI | `docker compose exec mysql mysql -u app_user -p app_db` |
 | Rebuild after editing `Dockerfile` / `php.ini` / `www.conf` | `docker compose up -d --build php` |
-| Stop stack (preserves DB, Prometheus & Grafana volumes) | `docker compose down` |
-| **Destructive:** stop stack and wipe all volumes | `docker compose down -v` |
+| Stop stack (including monitoring, preserves volumes) | `docker compose --profile monitoring down` |
+| **Destructive:** stop stack and wipe all volumes | `docker compose --profile monitoring down -v` |
 
 ---
 

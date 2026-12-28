@@ -1,5 +1,3 @@
-name: native-php-mysql-stack
-
 x-logging: &default-logging
   driver: json-file
   options:
@@ -114,6 +112,7 @@ services:
 
   mysql-exporter:
     image: prom/mysqld-exporter:v0.20.0
+    profiles: ["monitoring"]
     command:
       - --mysqld.address=mysql:3306
       - --mysqld.username=exporter
@@ -132,6 +131,7 @@ services:
 
   nginx-exporter:
     image: nginx/nginx-prometheus-exporter:1.5.3
+    profiles: ["monitoring"]
     command:
       - --nginx.scrape-uri=http://nginx:8081/stub_status
     depends_on:
@@ -147,6 +147,7 @@ services:
 
   php-fpm-exporter:
     image: ghcr.io/hipages/php-fpm_exporter:2.2.0
+    profiles: ["monitoring"]
     command:
       - server
       - --web.listen-address=:9253
@@ -165,6 +166,7 @@ services:
 
   prometheus:
     image: prom/prometheus:v3.15.0
+    profiles: ["monitoring"]
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
@@ -195,6 +197,7 @@ services:
 
   grafana:
     image: grafana/grafana:13.2.3
+    profiles: ["monitoring"]
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}

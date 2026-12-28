@@ -1,5 +1,8 @@
 # Security Policy
 
+> [!NOTE]
+> **Created a repository from this template?** Update the repository name and Private Vulnerability Reporting link below for your own project, or replace this file with your project's own security policy.
+
 ## Scope
 
 `native-php-mysql-docker-starter` is a **local development starter template**. While it applies sensible baseline hardening out of the box, it is not a turnkey production deployment.

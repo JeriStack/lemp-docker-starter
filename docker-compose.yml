@@ -111,7 +111,7 @@ services:
       - stack
 
   mysql-exporter:
-    image: prom/mysqld-exporter:v0.20.0
+    image: prom/mysqld-exporter:v0.21.0
     profiles: ["monitoring"]
     command:
       - --mysqld.address=mysql:3306
@@ -130,7 +130,7 @@ services:
       - stack
 
   nginx-exporter:
-    image: nginx/nginx-prometheus-exporter:1.5.3
+    image: nginx/nginx-prometheus-exporter:1.5.5
     profiles: ["monitoring"]
     command:
       - --nginx.scrape-uri=http://nginx:8081/stub_status
@@ -196,7 +196,7 @@ services:
       - stack
 
   grafana:
-    image: grafana/grafana:13.2.3
+    image: grafana/grafana:13.4.1
     profiles: ["monitoring"]
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
